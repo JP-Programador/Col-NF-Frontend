@@ -36,8 +36,8 @@ export default function UploadPage() {
           </div>
 
           <div className="space-y-2">
-            {queue.map((item, index) => (
-              <UploadItemRow key={index} fileName={item.name} status={item.status} message={item.message} />
+            {queue.map((item) => (
+              <UploadItemRow key={item.id} fileName={item.name} status={item.status} message={item.message} />
             ))}
           </div>
 

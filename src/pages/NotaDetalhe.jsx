@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, Pencil, Sparkles, Trash2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, FileText, Pencil, Sparkles, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
@@ -67,6 +67,17 @@ export default function NotaDetalhe() {
   if (!invoice) {
     return <p className="text-sm text-gray-400">Carregando nota fiscal...</p>;
   }
+
+  // Soma dos itens extraidos pode nao bater com o valor total da nota -
+  // alguns documentos reais tem isso mesmo no PDF original (ex.: fatura de
+  // locadora de moveis com cobrancas nao detalhadas linha a linha), entao
+  // isso nao e' necessariamente um erro de leitura, mas vale avisar quem
+  // esta conferindo a nota. Margem de 1 centavo tolera arredondamento.
+  const itemsTotal = (invoice.items || []).reduce((sum, item) => sum + (Number(item.total_value) || 0), 0);
+  const hasItemsMismatch =
+    (invoice.items?.length || 0) > 0 &&
+    invoice.total_value != null &&
+    Math.abs(itemsTotal - Number(invoice.total_value)) > 0.01;
 
   return (
     <div className="space-y-6">
@@ -253,7 +264,28 @@ export default function NotaDetalhe() {
                 </tr>
               ))}
             </tbody>
+            <tfoot>
+              <tr className="border-t border-gray-100">
+                <td className="px-4 py-3 text-right text-xs font-semibold uppercase text-gray-400" colSpan={3}>
+                  Soma dos itens
+                </td>
+                <td className="px-4 py-3 text-right font-semibold text-colgate-graphite">
+                  {formatCurrency(itemsTotal)}
+                </td>
+              </tr>
+            </tfoot>
           </table>
+
+          {hasItemsMismatch && (
+            <div className="flex items-start gap-2 border-t border-amber-100 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+              <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+              <span>
+                A soma dos itens ({formatCurrency(itemsTotal)}) nao bate com o valor total da nota (
+                {formatCurrency(invoice.total_value)}). Isso ja veio assim do documento original - vale conferir
+                com o fornecedor se falta algum item ou pagina.
+              </span>
+            </div>
+          )}
         </div>
       )}
 
