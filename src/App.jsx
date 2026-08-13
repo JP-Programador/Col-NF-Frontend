@@ -4,6 +4,7 @@ import ProtectedRoute from "./components/common/ProtectedRoute";
 import MainLayout from "./layouts/MainLayout";
 import Administracao from "./pages/Administracao";
 import Alertas from "./pages/Alertas";
+import Auditoria from "./pages/Auditoria";
 import CoberturaIA from "./pages/CoberturaIA";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/alertas" element={<Alertas />} />
         <Route path="/administracao" element={<Administracao />} />
         <Route path="/cobertura-ia" element={<CoberturaIA />} />
+        <Route path="/auditoria" element={<Auditoria />} />
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />

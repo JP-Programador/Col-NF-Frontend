@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Settings,
+  ShieldCheck,
   Upload,
   X,
 } from "lucide-react";
@@ -23,6 +24,7 @@ const NAV_ITEMS = [
 
 const ADMIN_NAV_ITEMS = [
   { to: "/cobertura-ia", label: "Cobertura de IA", icon: BarChart3 },
+  { to: "/auditoria", label: "Auditoria", icon: ShieldCheck },
 ];
 
 function SidebarContent({ onNavigate }) {
