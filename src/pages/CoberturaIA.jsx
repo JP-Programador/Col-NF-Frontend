@@ -2,6 +2,7 @@ import { Bot, FileText, Percent, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import Badge from "../components/common/Badge";
+import PageHeader from "../components/common/PageHeader";
 import KpiCard from "../components/dashboard/KpiCard";
 import { api } from "../services/api";
 import { formatDate } from "../utils/format";
@@ -40,18 +41,17 @@ export default function CoberturaIA() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-colgate-graphite">Cobertura de IA</h2>
-        <p className="text-sm text-gray-500">
-          Quais fornecedores mais dependem da IA (Groq/OpenRouter) para serem lidos, em vez do regex por formato
-          dar conta sozinho. Use para priorizar onde vale a pena escrever suporte de regex especifico.
-        </p>
-      </div>
+      <PageHeader
+        icon={Bot}
+        title="Cobertura de IA"
+        subtitle="Quais fornecedores mais dependem da IA (Groq/OpenRouter) para serem lidos, em vez do regex por formato dar conta sozinho. Use para priorizar onde vale a pena escrever suporte de regex especifico."
+      />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <KpiCard label="Total de Notas" value={summary?.total_notas ?? 0} icon={FileText} accent="blue" />
-        <KpiCard label="Lidas via IA" value={summary?.total_via_ia ?? 0} icon={Bot} accent="amber" />
+        <KpiCard variant="primary" label="Total de Notas" value={summary?.total_notas ?? 0} icon={FileText} accent="blue" />
+        <KpiCard variant="primary" label="Lidas via IA" value={summary?.total_via_ia ?? 0} icon={Bot} accent="amber" />
         <KpiCard
+          variant="primary"
           label="Cobertura por Regex"
           value={`${percentualRegex.toFixed(1)}%`}
           icon={ShieldCheck}

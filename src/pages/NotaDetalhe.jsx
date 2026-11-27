@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 
 import Badge from "../components/common/Badge";
+import PageHeader from "../components/common/PageHeader";
 import InvoiceEditModal from "../components/notas/InvoiceEditModal";
 import { api } from "../services/api";
 import { showAlert } from "../utils/alerts";
@@ -85,30 +86,29 @@ export default function NotaDetalhe() {
         <ArrowLeft size={16} /> Voltar para lista de notas
       </Link>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h2 className="truncate text-xl font-bold text-colgate-graphite">
-            {formatInvoiceType(invoice.invoice_type)} #{invoice.number}
-          </h2>
-          <p className="truncate text-sm text-gray-500">{invoice.supplier_name}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge status={invoice.workflow_status}>{invoice.workflow_status}</Badge>
-          <Badge status={invoice.payment_status}>{invoice.payment_status}</Badge>
-          <button
-            onClick={() => setShowEditModal(true)}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-colgate-blue transition-colors hover:bg-colgate-blue/10"
-          >
-            <Pencil size={16} /> Editar
-          </button>
-          <button
-            onClick={handleDelete}
-            className="flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold text-colgate-red transition-colors hover:bg-colgate-red/10 disabled:opacity-50"
-          >
-            <Trash2 size={16} /> Excluir Nota
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        icon={FileText}
+        title={`${formatInvoiceType(invoice.invoice_type)} #${invoice.number}`}
+        subtitle={invoice.supplier_name}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge status={invoice.workflow_status}>{invoice.workflow_status}</Badge>
+            <Badge status={invoice.payment_status}>{invoice.payment_status}</Badge>
+            <button
+              onClick={() => setShowEditModal(true)}
+              className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold text-colgate-blue transition-colors hover:bg-colgate-blue/10"
+            >
+              <Pencil size={16} /> Editar
+            </button>
+            <button
+              onClick={handleDelete}
+              className="flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold text-colgate-red transition-colors hover:bg-colgate-red/10 disabled:opacity-50"
+            >
+              <Trash2 size={16} /> Excluir Nota
+            </button>
+          </div>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="card space-y-4">

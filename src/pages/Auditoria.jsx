@@ -1,7 +1,8 @@
-import { AlertCircle, ExternalLink, FileWarning, Trash2 } from "lucide-react";
+import { AlertCircle, ExternalLink, FileWarning, ShieldCheck, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import Badge from "../components/common/Badge";
+import PageHeader from "../components/common/PageHeader";
 import { api } from "../services/api";
 import { showAlert } from "../utils/alerts";
 import { formatDateTime, formatFileSize } from "../utils/format";
@@ -81,13 +82,11 @@ export default function Auditoria() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-colgate-graphite">Auditoria de Uploads</h2>
-        <p className="text-sm text-gray-500">
-          Quem enviou cada arquivo, o status do processamento, o motivo exato de erro e o PDF original - mesmo
-          quando o processamento falhou.
-        </p>
-      </div>
+      <PageHeader
+        icon={ShieldCheck}
+        title="Auditoria de Uploads"
+        subtitle="Quem enviou cada arquivo, o status do processamento, o motivo exato de erro e o PDF original - mesmo quando o processamento falhou."
+      />
 
       <div className="card">
         <label className="mb-1.5 block text-sm font-medium text-gray-700">Status</label>

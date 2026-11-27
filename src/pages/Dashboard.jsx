@@ -31,6 +31,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { periodDates, usePeriod } from "../contexts/PeriodContext";
 import ChartCard from "../components/dashboard/ChartCard";
 import DashboardFilters, { EMPTY_FILTERS } from "../components/dashboard/DashboardFilters";
 import KpiCard from "../components/dashboard/KpiCard";
@@ -57,7 +58,7 @@ function DonutWithLegend({ data, nameKey, valueKey, colors = CHART_COLORS, color
                 <Cell key={index} fill={colorOf(row, index)} stroke="none" />
               ))}
             </Pie>
-            <Tooltip formatter={(value) => formatCurrency(value)} />
+            <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(value) => formatCurrency(value)} />
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
@@ -139,9 +140,51 @@ function DueControl({ due }) {
   );
 }
 
+const TOOLTIP_STYLE = {
+  borderRadius: 12,
+  border: "1px solid #EAF0F8",
+  boxShadow: "0 8px 24px -8px rgba(16,43,80,0.25)",
+  fontSize: 12,
+  padding: "8px 12px",
+};
+
+// Variacao % entre o ultimo e o penultimo ponto da serie - so existe com 2+
+// pontos e base anterior positiva (nada de numero inventado).
+function lastDeltaPercent(series) {
+  if (!series || series.length < 2) return undefined;
+  const last = series[series.length - 1].v;
+  const previous = series[series.length - 2].v;
+  if (!previous) return undefined;
+  return ((last - previous) / previous) * 100;
+}
+
 export default function Dashboard() {
+  const { period, setPeriod } = usePeriod();
   const [due, setDue] = useState(null);
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+  const [filters, setFilters] = useState(() => ({
+    ...EMPTY_FILTERS,
+    ...periodDates(period === "custom" ? "all" : period),
+  }));
+
+  // Atalho de periodo do cabecalho -> preenche os filtros de data existentes.
+  useEffect(() => {
+    if (period === "custom") return;
+    setFilters((current) => ({ ...current, ...periodDates(period) }));
+  }, [period]);
+
+  // "custom" so faz sentido enquanto o Dashboard esta aberto com datas manuais.
+  useEffect(() => {
+    if (period === "custom" && !filters.date_from && !filters.date_to) setPeriod("all");
+  }, [period, filters.date_from, filters.date_to, setPeriod]);
+
+  const handleFiltersChange = (next) => {
+    const datesChanged = next.date_from !== filters.date_from || next.date_to !== filters.date_to;
+    if (datesChanged) {
+      const matchesPeriod = Object.entries(periodDates(period)).every(([key, value]) => next[key] === value);
+      if (!matchesPeriod) setPeriod(next.date_from || next.date_to ? "custom" : "all");
+    }
+    setFilters(next);
+  };
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
   const [catalogs, setCatalogs] = useState({ categories: [], costCenters: [], suppliers: [] });
@@ -187,11 +230,20 @@ export default function Dashboard() {
   const totalNotas = summary?.quantidade_notas || 0;
   const lastMonthly = monthly[monthly.length - 1];
 
+  // Series reais por mes (ultimos 12) para o grafico decorativo e a variacao.
+  const valueSeries = monthly.slice(-12).map((row) => ({ v: row.valor }));
+  const countSeries = monthlyCount.slice(-12).map((row) => ({ v: row.quantidade }));
+  const countByMonth = Object.fromEntries(monthlyCount.map((row) => [row.mes, row.quantidade]));
+  const ticketSeries = monthly
+    .slice(-12)
+    .filter((row) => countByMonth[row.mes])
+    .map((row) => ({ v: row.valor / countByMonth[row.mes] }));
+
   return (
     <div className="space-y-5">
       <DashboardFilters
         filters={filters}
-        onChange={setFilters}
+        onChange={handleFiltersChange}
         categories={catalogs.categories}
         costCenters={catalogs.costCenters}
         suppliers={catalogs.suppliers}
@@ -202,9 +254,33 @@ export default function Dashboard() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiCard variant="primary" label="Total Gasto" value={formatCurrency(summary?.total_gasto)} icon={Wallet} accent="red" />
-            <KpiCard variant="primary" label="Notas Processadas" value={totalNotas} icon={FileText} accent="blue" />
-            <KpiCard variant="primary" label="Ticket Médio" value={formatCurrency(summary?.ticket_medio)} icon={Building2} accent="graphite" />
+            <KpiCard
+              variant="primary"
+              label="Total Gasto"
+              value={formatCurrency(summary?.total_gasto)}
+              icon={Wallet}
+              accent="red"
+              delta={lastDeltaPercent(valueSeries)}
+              spark={valueSeries}
+            />
+            <KpiCard
+              variant="primary"
+              label="Notas Processadas"
+              value={totalNotas}
+              icon={FileText}
+              accent="blue"
+              delta={lastDeltaPercent(countSeries)}
+              spark={countSeries}
+            />
+            <KpiCard
+              variant="primary"
+              label="Ticket Médio"
+              value={formatCurrency(summary?.ticket_medio)}
+              icon={Building2}
+              accent="graphite"
+              delta={lastDeltaPercent(ticketSeries)}
+              spark={ticketSeries}
+            />
             <KpiCard variant="primary" label="Fornecedores Ativos" value={summary?.fornecedores_ativos ?? 0} icon={Users} accent="blue" />
           </div>
 
@@ -270,7 +346,7 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
                   <XAxis dataKey="mes" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
                   <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactCurrency(v)} width={70} />
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(value) => formatCurrency(value)} />
                   <Area
                     type="monotone"
                     dataKey="valor"
@@ -334,7 +410,7 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
                   <XAxis dataKey="mes" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
                   <YAxis tick={{ fontSize: 12 }} allowDecimals={false} tickLine={false} axisLine={false} />
-                  <Tooltip />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} />
                   <Bar dataKey="quantidade" fill="#005EB8" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
@@ -346,7 +422,7 @@ export default function Dashboard() {
                   <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
                   <XAxis dataKey="nome" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={60} tickLine={false} axisLine={false} />
                   <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactCurrency(v)} width={70} />
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
+                  <Tooltip contentStyle={TOOLTIP_STYLE} formatter={(value) => formatCurrency(value)} />
                   <Bar dataKey="valor" fill="#1F2937" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>

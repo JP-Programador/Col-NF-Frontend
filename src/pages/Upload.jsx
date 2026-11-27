@@ -1,5 +1,7 @@
+import { UploadCloud } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import PageHeader from "../components/common/PageHeader";
 import FileDropzone from "../components/upload/FileDropzone";
 import UploadItemRow from "../components/upload/UploadItemRow";
 import { useUpload } from "../contexts/UploadContext";
@@ -9,13 +11,11 @@ export default function UploadPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-colgate-graphite">Upload de Notas Fiscais</h2>
-        <p className="text-sm text-gray-500">
-          Envie PDFs de NFS-e e NF-e em lote. O sistema identifica automaticamente o tipo do documento. Voce pode
-          trocar de tela enquanto o envio roda - ele continua em segundo plano.
-        </p>
-      </div>
+      <PageHeader
+        icon={UploadCloud}
+        title="Upload de Notas Fiscais"
+        subtitle="Envie PDFs de NFS-e e NF-e em lote. O sistema identifica automaticamente o tipo do documento. Voce pode trocar de tela enquanto o envio roda - ele continua em segundo plano."
+      />
 
       <FileDropzone onFilesSelected={addFiles} />
 

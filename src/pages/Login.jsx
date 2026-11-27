@@ -4,6 +4,9 @@ import { Navigate, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../contexts/AuthContext";
 
+// Esta tela mantem o visual original: as cores aqui sao fixas (hex) e o
+// escopo "login-legacy" (ver index.css) preserva os campos/botao antigos,
+// para nao herdar o novo padrao visual do restante do sistema.
 export default function Login() {
   const { session, signIn } = useAuth();
   const navigate = useNavigate();
@@ -31,8 +34,8 @@ export default function Login() {
   };
 
   return (
-    <div className="flex min-h-screen">
-      <div className="hidden flex-1 flex-col justify-between bg-gradient-to-br from-colgate-red via-colgate-red-dark to-colgate-graphite p-12 text-white lg:flex">
+    <div className="login-legacy flex min-h-screen">
+      <div className="hidden flex-1 flex-col justify-between bg-gradient-to-br from-colgate-red via-[#9E0C24] to-[#1F2937] p-12 text-white lg:flex">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-white/15 text-lg font-extrabold">
             CP
@@ -54,23 +57,23 @@ export default function Login() {
         </p>
       </div>
 
-      <div className="flex flex-1 items-center justify-center bg-gray-50 p-5 sm:p-8">
+      <div className="flex flex-1 items-center justify-center bg-[#F9FAFB] p-5 sm:p-8">
         <div className="w-full max-w-sm">
           <div className="mb-8 flex items-center gap-3 lg:hidden">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-colgate-red text-sm font-extrabold text-white">
               CP
             </div>
-            <span className="text-base font-bold text-colgate-graphite">Colgate-Palmolive</span>
+            <span className="text-base font-bold text-[#1F2937]">Colgate-Palmolive</span>
           </div>
 
-          <h2 className="text-2xl font-bold text-colgate-graphite">Entrar</h2>
-          <p className="mt-1 text-sm text-gray-500">Acesse com suas credenciais.</p>
+          <h2 className="text-2xl font-bold text-[#1F2937]">Entrar</h2>
+          <p className="mt-1 text-sm text-[#6B7280]">Acesse com suas credenciais.</p>
 
           <form onSubmit={handleSubmit} className="mt-8 space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">E-mail</label>
+              <label className="mb-1.5 block text-sm font-medium text-[#374151]">E-mail</label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
                 <input
                   type="email"
                   required
@@ -83,9 +86,9 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-gray-700">Senha</label>
+              <label className="mb-1.5 block text-sm font-medium text-[#374151]">Senha</label>
               <div className="relative">
-                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9CA3AF]" />
                 <input
                   type="password"
                   required

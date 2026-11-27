@@ -9,11 +9,11 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 
+import promoImage from "../../assets/sidebar-promo.png";
 import { useAuth } from "../../contexts/AuthContext";
-import { api } from "../../services/api";
+import useOpenAlertsCount from "../../hooks/useOpenAlertsCount";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -28,25 +28,6 @@ const ADMIN_NAV_ITEMS = [
   { to: "/cobertura-ia", label: "Cobertura de IA", icon: BarChart3 },
   { to: "/auditoria", label: "Auditoria", icon: ShieldCheck },
 ];
-
-function useOpenAlertsCount() {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    api
-      .get("/alerts", { params: { resolved: false } })
-      .then(({ data }) => {
-        if (!cancelled) setCount(Array.isArray(data) ? data.length : 0);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return count;
-}
 
 function SidebarContent({ onNavigate }) {
   const { isAdmin } = useAuth();
@@ -85,13 +66,11 @@ function SidebarContent({ onNavigate }) {
         ))}
       </nav>
 
-      <div className="m-3 rounded-2xl bg-gradient-to-br from-colgate-blue to-colgate-navy-dark p-4 ring-1 ring-white/10">
-        <p className="text-base font-bold leading-snug text-white">
-          Mais controle.
-          <br />
-          Mais eficiência.
-        </p>
-      </div>
+      <img
+        src={promoImage}
+        alt="Mais controle. Mais eficiência."
+        className="mx-3 mb-3 w-[calc(100%-1.5rem)] rounded-2xl object-cover"
+      />
 
       <div className="px-5 pb-4">
         <p className="text-xs font-semibold text-white">Colgate-Palmolive</p>

@@ -1,3 +1,5 @@
+import { Area, AreaChart, ResponsiveContainer } from "recharts";
+
 // variant "primary": cartao branco grande com icone solido (linha superior do dashboard).
 // variant "tinted": cartao menor com fundo na cor do destaque (linha de tipos/vencimentos).
 // Sem variant, mantem o visual original (usado em outras telas).
@@ -29,9 +31,33 @@ const LEGACY = {
   amber: "bg-amber-50 text-amber-600",
 };
 
-export default function KpiCard({ label, value, icon: Icon, accent = "graphite", suffix, variant }) {
+const SPARK_COLOR = { red: "#C8102E", blue: "#005EB8", graphite: "#14233F", amber: "#F59E0B" };
+
+function Sparkline({ data, color, id }) {
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <AreaChart data={data} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={0.25} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#${id})`} dot={false} isAnimationActive />
+      </AreaChart>
+    </ResponsiveContainer>
+  );
+}
+
+// `delta`: variacao percentual (numero) em relacao ao periodo anterior - so e
+// exibida quando o chamador a calcula a partir de dados reais.
+// `spark`: serie real [{v: numero}] para o grafico decorativo.
+export default function KpiCard({ label, value, icon: Icon, accent = "graphite", suffix, variant, delta, spark }) {
   const isLongText = typeof value === "string" && value.length > 14;
   const title = typeof value === "string" ? value : undefined;
+  const hasDelta = typeof delta === "number" && Number.isFinite(delta);
+  const hasSpark = Array.isArray(spark) && spark.length >= 2;
+  const sparkId = `spark-${label.replace(/\W/g, "")}`;
 
   if (variant === "primary") {
     return (
@@ -42,7 +68,7 @@ export default function KpiCard({ label, value, icon: Icon, accent = "graphite",
           </div>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-gray-600">{label}</p>
+          <p className="text-sm font-medium text-gray-500">{label}</p>
           <p
             className={`break-words font-extrabold leading-tight text-colgate-graphite ${
               isLongText ? "text-lg" : "text-2xl"
@@ -51,8 +77,20 @@ export default function KpiCard({ label, value, icon: Icon, accent = "graphite",
           >
             {value}
           </p>
-          {suffix && <p className="mt-0.5 text-xs font-medium text-gray-400">{suffix}</p>}
+          {hasDelta ? (
+            <p className={`mt-0.5 text-xs font-semibold ${delta >= 0 ? "text-emerald-600" : "text-colgate-red"}`}>
+              {delta >= 0 ? "↑" : "↓"} {Math.abs(delta).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%
+              <span className="ml-1 font-normal text-gray-400">último mês vs anterior</span>
+            </p>
+          ) : (
+            suffix && <p className="mt-0.5 text-xs font-medium text-gray-400">{suffix}</p>
+          )}
         </div>
+        {hasSpark && (
+          <div className="hidden h-12 w-24 shrink-0 2xl:block">
+            <Sparkline data={spark} color={SPARK_COLOR[accent]} id={sparkId} />
+          </div>
+        )}
       </div>
     );
   }

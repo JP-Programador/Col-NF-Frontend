@@ -2,6 +2,7 @@ import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
+import PageHeader from "../components/common/PageHeader";
 import { api } from "../services/api";
 import { formatInvoiceType } from "../utils/format";
 
@@ -36,10 +37,15 @@ export default function Alertas() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-colgate-graphite">Alertas</h2>
-        <p className="text-sm text-gray-500">Ocorrencias que precisam de atencao manual.</p>
-      </div>
+      <PageHeader
+        icon={AlertTriangle}
+        title="Alertas"
+        subtitle={
+          loading
+            ? "Ocorrencias que precisam de atencao manual."
+            : `Ocorrencias que precisam de atencao manual · ${alerts.length} pendente(s)`
+        }
+      />
 
       <div className="card p-0">
         {loading ? (
@@ -49,7 +55,9 @@ export default function Alertas() {
             {alerts.map((alert) => (
               <div key={alert.id} className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex min-w-0 items-start gap-3">
-                  <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-500" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                    <AlertTriangle size={18} />
+                  </div>
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-colgate-graphite">
                       {ALERT_LABELS[alert.alert_type] || alert.alert_type}

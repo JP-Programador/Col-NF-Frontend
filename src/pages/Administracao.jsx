@@ -1,7 +1,8 @@
-import { Plus } from "lucide-react";
+import { Plus, Settings } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import Badge from "../components/common/Badge";
+import PageHeader from "../components/common/PageHeader";
 import { api } from "../services/api";
 import { showAlert } from "../utils/alerts";
 
@@ -55,10 +56,11 @@ export default function Administracao() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-xl font-bold text-colgate-graphite">Administracao</h2>
-        <p className="text-sm text-gray-500">Cadastro de categorias, centros de custo, filiais e usuarios.</p>
-      </div>
+      <PageHeader
+        icon={Settings}
+        title="Administracao"
+        subtitle="Cadastro de categorias, centros de custo, filiais e usuarios."
+      />
 
       <div className="flex gap-2 overflow-x-auto border-b border-gray-100">
         {tabs.map((tab) => (

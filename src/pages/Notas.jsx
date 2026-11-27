@@ -1,8 +1,9 @@
-import { ArrowDown, ArrowUp, ArrowUpDown, Download, FileSpreadsheet, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Download, FileSpreadsheet, ListChecks, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Badge from "../components/common/Badge";
+import PageHeader from "../components/common/PageHeader";
 import InvoiceFilters from "../components/notas/InvoiceFilters";
 import { api } from "../services/api";
 import { showAlert } from "../utils/alerts";
@@ -133,20 +134,21 @@ export default function Notas() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="text-xl font-bold text-colgate-graphite">Lista de Notas</h2>
-          <p className="text-sm text-gray-500">{result.total ?? 0} notas encontradas</p>
-        </div>
-        <div className="flex gap-2">
-          <button className="btn-secondary flex-1 sm:flex-none" onClick={() => handleExport("csv")}>
-            <Download size={16} /> CSV
-          </button>
-          <button className="btn-secondary flex-1 sm:flex-none" onClick={() => handleExport("excel")}>
-            <FileSpreadsheet size={16} /> Excel
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        icon={ListChecks}
+        title="Lista de Notas"
+        subtitle={`${result.total ?? 0} notas encontradas`}
+        actions={
+          <>
+            <button className="btn-secondary flex-1 sm:flex-none" onClick={() => handleExport("csv")}>
+              <Download size={16} /> CSV
+            </button>
+            <button className="btn-secondary flex-1 sm:flex-none" onClick={() => handleExport("excel")}>
+              <FileSpreadsheet size={16} /> Excel
+            </button>
+          </>
+        }
+      />
 
       <InvoiceFilters
         filters={filters}
