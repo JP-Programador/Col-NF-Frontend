@@ -3,6 +3,21 @@ export function formatCurrency(value) {
   return number.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+export function formatCompactCurrency(value) {
+  const number = Number(value) || 0;
+  const abs = Math.abs(number);
+  const fmt = (n, suffix) => `R$ ${n.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}${suffix}`;
+  if (abs >= 1_000_000_000) return fmt(number / 1_000_000_000, "B");
+  if (abs >= 1_000_000) return fmt(number / 1_000_000, "M");
+  if (abs >= 1_000) return fmt(number / 1_000, "k");
+  return fmt(number, "");
+}
+
+export function formatPercent(part, total) {
+  if (!total) return "0%";
+  return `${((part / total) * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`;
+}
+
 export function formatDate(value) {
   if (!value) return "-";
 

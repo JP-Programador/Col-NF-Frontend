@@ -1,24 +1,27 @@
 import {
   AlertCircle,
+  BarChart3,
   Building2,
   Calendar,
   FileText,
+  FolderOpen,
+  PieChart as PieChartIcon,
   Receipt,
   ReceiptText,
   ShoppingBag,
-  Star,
+  TrendingUp,
+  Trophy,
   Users,
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
+  Area,
+  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
-  Line,
-  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -31,10 +34,79 @@ import ChartCard from "../components/dashboard/ChartCard";
 import DashboardFilters, { EMPTY_FILTERS } from "../components/dashboard/DashboardFilters";
 import KpiCard from "../components/dashboard/KpiCard";
 import { api } from "../services/api";
-import { formatCurrency } from "../utils/format";
+import { formatCompactCurrency, formatCurrency, formatPercent } from "../utils/format";
 
-const CHART_COLORS = ["#C8102E", "#005EB8", "#1F2937", "#F59E0B", "#10B981", "#8B5CF6", "#EC4899", "#0EA5E9"];
+const CHART_COLORS = ["#C8102E", "#005EB8", "#F59E0B", "#6B7280", "#10B981", "#8B5CF6", "#EC4899", "#0EA5E9"];
 const PAYMENT_STATUS_COLORS = { Aberta: "#005EB8", Paga: "#10B981", Vencida: "#C8102E" };
+
+function DonutWithLegend({ data, nameKey, valueKey, colors = CHART_COLORS, colorFor, centerLabel, height = "h-48" }) {
+  const rows = data || [];
+  const total = rows.reduce((sum, row) => sum + (Number(row[valueKey]) || 0), 0);
+  const colorOf = (row, index) => (colorFor && colorFor(row)) || colors[index % colors.length];
+
+  if (!rows.length) return <p className="py-10 text-center text-sm text-gray-400">Sem dados no periodo.</p>;
+
+  return (
+    <div className="flex flex-col items-center gap-4 sm:flex-row">
+      <div className={`relative w-full shrink-0 sm:w-48 ${height}`}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie data={rows} dataKey={valueKey} nameKey={nameKey} innerRadius="62%" outerRadius="100%" paddingAngle={1}>
+              {rows.map((row, index) => (
+                <Cell key={index} fill={colorOf(row, index)} stroke="none" />
+              ))}
+            </Pie>
+            <Tooltip formatter={(value) => formatCurrency(value)} />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="text-sm font-extrabold text-colgate-graphite">{formatCompactCurrency(total)}</span>
+          <span className="text-[11px] text-gray-500">{centerLabel}</span>
+        </div>
+      </div>
+
+      <ul className="min-w-0 flex-1 space-y-2 self-stretch">
+        {rows.slice(0, 6).map((row, index) => (
+          <li key={row[nameKey]} className="flex items-center gap-2 text-sm">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: colorOf(row, index) }} />
+            <span className="min-w-0 flex-1 truncate text-gray-700" title={row[nameKey]}>
+              {row[nameKey]}
+            </span>
+            <span className="font-semibold text-colgate-graphite">{formatPercent(row[valueKey], total)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function TopSuppliers({ suppliers }) {
+  const rows = suppliers || [];
+  const max = Math.max(...rows.map((row) => row.valor), 1);
+
+  if (!rows.length) return <p className="py-10 text-center text-sm text-gray-400">Sem dados no periodo.</p>;
+
+  return (
+    <ol className="space-y-2.5">
+      {rows.map((row, index) => (
+        <li key={row.fornecedor}>
+          <div className="flex items-center gap-3 text-sm">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-50 text-xs font-bold text-amber-600">
+              {index + 1}
+            </span>
+            <span className="min-w-0 flex-1 truncate font-medium text-gray-700" title={row.fornecedor}>
+              {row.fornecedor}
+            </span>
+            <span className="shrink-0 font-semibold text-colgate-graphite">{formatCurrency(row.valor)}</span>
+          </div>
+          <div className="ml-9 mt-1 h-1 overflow-hidden rounded-full bg-gray-100">
+            <div className="h-full rounded-full bg-colgate-blue" style={{ width: `${(row.valor / max) * 100}%` }} />
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export default function Dashboard() {
   const [filters, setFilters] = useState(EMPTY_FILTERS);
@@ -65,16 +137,19 @@ export default function Dashboard() {
   }, [filters]);
 
   const summary = overview?.summary;
-  const monthly = overview?.monthly;
-  const monthlyCount = overview?.monthly_count;
+  const monthly = overview?.monthly || [];
+  const monthlyCount = overview?.monthly_count || [];
   const suppliers = overview?.suppliers;
   const categories = overview?.categories;
   const serviceVsProduct = overview?.service_vs_product;
   const costCenters = overview?.cost_centers;
   const paymentStatus = overview?.payment_status;
 
+  const totalNotas = summary?.quantidade_notas || 0;
+  const lastMonthly = monthly[monthly.length - 1];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <DashboardFilters
         filters={filters}
         onChange={setFilters}
@@ -87,152 +162,140 @@ export default function Dashboard() {
         <p className="text-sm text-gray-400">Carregando indicadores...</p>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <KpiCard label="Total Gasto" value={formatCurrency(summary?.total_gasto)} icon={Wallet} accent="red" />
-            <KpiCard label="Notas Processadas" value={summary?.quantidade_notas ?? 0} icon={FileText} accent="blue" />
-            <KpiCard label="Ticket Medio" value={formatCurrency(summary?.ticket_medio)} icon={Building2} accent="graphite" />
-            <KpiCard label="Fornecedores Ativos" value={summary?.fornecedores_ativos ?? 0} icon={Users} accent="blue" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <KpiCard variant="primary" label="Total Gasto" value={formatCurrency(summary?.total_gasto)} icon={Wallet} accent="red" />
+            <KpiCard variant="primary" label="Notas Processadas" value={totalNotas} icon={FileText} accent="blue" />
+            <KpiCard variant="primary" label="Ticket Médio" value={formatCurrency(summary?.ticket_medio)} icon={Building2} accent="graphite" />
+            <KpiCard variant="primary" label="Fornecedores Ativos" value={summary?.fornecedores_ativos ?? 0} icon={Users} accent="blue" />
+          </div>
 
-            <KpiCard label="NFS-e" value={summary?.quantidade_nfse ?? 0} icon={Receipt} accent="graphite" />
-            <KpiCard label="NF-e" value={summary?.quantidade_nfe ?? 0} icon={ShoppingBag} accent="graphite" />
-            <KpiCard label="Recibos" value={summary?.quantidade_recibo ?? 0} icon={ReceiptText} accent="graphite" />
-            <KpiCard label="Vence em 7 Dias" value={summary?.vence_7_dias ?? 0} icon={Calendar} accent="amber" />
-
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <KpiCard
-              label="Notas Vencidas"
-              value={summary?.vencidas ?? 0}
-              suffix={formatCurrency(summary?.valor_vencidas)}
-              icon={AlertCircle}
+              variant="tinted"
+              label="NFS-e"
+              value={summary?.quantidade_nfse ?? 0}
+              suffix={`${formatPercent(summary?.quantidade_nfse, totalNotas)} do total`}
+              icon={Receipt}
+              accent="blue"
+            />
+            <KpiCard
+              variant="tinted"
+              label="NF-e"
+              value={summary?.quantidade_nfe ?? 0}
+              suffix={`${formatPercent(summary?.quantidade_nfe, totalNotas)} do total`}
+              icon={ShoppingBag}
               accent="red"
             />
             <KpiCard
-              label="No Prazo p/ Vencer"
-              value={summary?.vence_7_dias ?? 0}
-              suffix={formatCurrency(summary?.valor_a_vencer)}
-              icon={Calendar}
-              accent="blue"
+              variant="tinted"
+              label="Recibos"
+              value={summary?.quantidade_recibo ?? 0}
+              suffix={`${formatPercent(summary?.quantidade_recibo, totalNotas)} do total`}
+              icon={ReceiptText}
+              accent="graphite"
             />
-            <KpiCard label="Maior Fornecedor" value={summary?.maior_fornecedor || "-"} icon={Star} accent="blue" />
-            <KpiCard label="Categoria Destaque" value={summary?.maior_categoria || "-"} icon={Star} accent="amber" />
+            <KpiCard
+              variant="tinted"
+              label="Vence em 7 dias"
+              value={summary?.vence_7_dias ?? 0}
+              suffix={`${formatPercent(summary?.vence_7_dias, totalNotas)} do total`}
+              icon={Calendar}
+              accent="amber"
+            />
+            <KpiCard
+              variant="tinted"
+              label="Notas Vencidas"
+              value={summary?.vencidas ?? 0}
+              suffix={`${formatCurrency(summary?.valor_vencidas)} · ${formatPercent(summary?.vencidas, totalNotas)} do total`}
+              icon={AlertCircle}
+              accent="red"
+            />
           </div>
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <ChartCard title="Evolucao Mensal de Gastos" subtitle="Valor total por mes de emissao">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <ChartCard
+              className="lg:col-span-2"
+              icon={TrendingUp}
+              title="Evolução Mensal de Gastos"
+              subtitle="Valor total por mês de emissão"
+              height="h-64 sm:h-72"
+            >
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={monthly || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                  <XAxis dataKey="mes" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `R$ ${(v / 1000).toFixed(0)}k`} />
+                <AreaChart data={monthly} margin={{ top: 24, right: 16, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="gastoFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#C8102E" stopOpacity={0.18} />
+                      <stop offset="100%" stopColor="#C8102E" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
+                  <XAxis dataKey="mes" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactCurrency(v)} width={70} />
                   <Tooltip formatter={(value) => formatCurrency(value)} />
-                  <Line type="monotone" dataKey="valor" stroke="#C8102E" strokeWidth={2.5} dot={{ r: 3 }} />
-                </LineChart>
+                  <Area
+                    type="monotone"
+                    dataKey="valor"
+                    stroke="#C8102E"
+                    strokeWidth={2.5}
+                    fill="url(#gastoFill)"
+                    dot={{ r: 3, fill: "#fff", stroke: "#C8102E", strokeWidth: 2 }}
+                    activeDot={{ r: 5 }}
+                  />
+                </AreaChart>
               </ResponsiveContainer>
+              {lastMonthly && (
+                <span className="pointer-events-none absolute right-5 top-16 hidden rounded-lg bg-colgate-red px-2.5 py-1 text-xs font-bold text-white shadow sm:block">
+                  {formatCompactCurrency(lastMonthly.valor)}
+                </span>
+              )}
             </ChartCard>
 
-            <ChartCard title="Quantidade de Notas por Mes" subtitle="Volume de notas processadas">
+            <ChartCard icon={PieChartIcon} title="Gastos por Tipo de Documento" subtitle="Distribuição do valor total" height="h-auto">
+              <DonutWithLegend data={serviceVsProduct} nameKey="tipo" valueKey="valor" centerLabel="Total" />
+            </ChartCard>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <ChartCard icon={Trophy} title="Top 10 Fornecedores" subtitle="Por valor gasto no período" height="h-auto">
+              <TopSuppliers suppliers={suppliers} />
+            </ChartCard>
+
+            <ChartCard icon={FolderOpen} title="Gastos por Categoria" subtitle="Por categoria de despesa" height="h-auto">
+              <DonutWithLegend data={categories} nameKey="nome" valueKey="valor" centerLabel="Total" />
+            </ChartCard>
+
+            <ChartCard icon={Calendar} title="Status de Pagamento" subtitle="Notas abertas, pagas e vencidas" height="h-auto">
+              <DonutWithLegend
+                data={paymentStatus}
+                nameKey="status"
+                valueKey="valor"
+                colorFor={(row) => PAYMENT_STATUS_COLORS[row.status]}
+                centerLabel="Total"
+              />
+            </ChartCard>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <ChartCard icon={BarChart3} title="Quantidade de Notas por Mês" subtitle="Volume de notas processadas">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={monthlyCount || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                  <XAxis dataKey="mes" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} allowDecimals={false} />
+                <BarChart data={monthlyCount}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
+                  <XAxis dataKey="mes" tick={{ fontSize: 12 }} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 12 }} allowDecimals={false} tickLine={false} axisLine={false} />
                   <Tooltip />
                   <Bar dataKey="quantidade" fill="#005EB8" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>
 
-            <ChartCard title="Servicos x Produtos" subtitle="Distribuicao de gasto por tipo de nota">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={serviceVsProduct || []}
-                    dataKey="valor"
-                    nameKey="tipo"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius="75%"
-                    label={(entry) => entry.tipo}
-                  >
-                    {(serviceVsProduct || []).map((_, index) => (
-                      <Cell key={index} fill={CHART_COLORS[index % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartCard>
-
-            <ChartCard title="Status de Pagamento" subtitle="Notas em aberto, pagas e vencidas">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={paymentStatus || []}
-                    dataKey="valor"
-                    nameKey="status"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius="75%"
-                    label={(entry) => `${entry.status} (${entry.quantidade})`}
-                  >
-                    {(paymentStatus || []).map((entry, index) => (
-                      <Cell key={index} fill={PAYMENT_STATUS_COLORS[entry.status] || CHART_COLORS[index % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
-                  <Legend />
-                </PieChart>
-              </ResponsiveContainer>
-            </ChartCard>
-
-            <ChartCard title="Gastos por Categoria" subtitle="Total gasto por categoria de despesa">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={categories || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                  <XAxis dataKey="nome" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={60} />
-                  <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `R$ ${(v / 1000).toFixed(0)}k`} />
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
-                  <Bar dataKey="valor" fill="#C8102E" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartCard>
-
-            <ChartCard title="Gastos por Centro de Custo" subtitle="Total gasto por centro de custo">
+            <ChartCard icon={Building2} title="Gastos por Centro de Custo" subtitle="Total gasto por centro de custo">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={costCenters || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" />
-                  <XAxis dataKey="nome" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={60} />
-                  <YAxis tick={{ fontSize: 12 }} tickFormatter={(v) => `R$ ${(v / 1000).toFixed(0)}k`} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" vertical={false} />
+                  <XAxis dataKey="nome" tick={{ fontSize: 10 }} interval={0} angle={-20} textAnchor="end" height={60} tickLine={false} axisLine={false} />
+                  <YAxis tick={{ fontSize: 12 }} tickLine={false} axisLine={false} tickFormatter={(v) => formatCompactCurrency(v)} width={70} />
                   <Tooltip formatter={(value) => formatCurrency(value)} />
                   <Bar dataKey="valor" fill="#1F2937" radius={[4, 4, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartCard>
-          </div>
-
-          <div className="grid grid-cols-1 gap-6">
-            <ChartCard
-              title="Top 10 Fornecedores"
-              subtitle="Maiores gastos por fornecedor"
-              height="h-[26rem] sm:h-[28rem]"
-            >
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={suppliers || []}
-                  layout="vertical"
-                  margin={{ left: 8, right: 24, top: 4, bottom: 4 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F3F4F6" horizontal={false} />
-                  <XAxis type="number" tick={{ fontSize: 12 }} tickFormatter={(v) => `R$ ${(v / 1000).toFixed(0)}k`} />
-                  <YAxis
-                    type="category"
-                    dataKey="fornecedor"
-                    width={200}
-                    tick={{ fontSize: 12 }}
-                    tickFormatter={(value) => (value.length > 28 ? `${value.slice(0, 26)}...` : value)}
-                  />
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
-                  <Bar dataKey="valor" fill="#005EB8" radius={[0, 4, 4, 0]} barSize={18} />
                 </BarChart>
               </ResponsiveContainer>
             </ChartCard>

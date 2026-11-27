@@ -1,7 +1,7 @@
 import { Maximize2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export default function ChartCard({ title, subtitle, children, height = "h-56 sm:h-64 md:h-72" }) {
+export default function ChartCard({ title, subtitle, children, height = "h-56 sm:h-64 md:h-72", icon: Icon, className = "" }) {
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -14,11 +14,18 @@ export default function ChartCard({ title, subtitle, children, height = "h-56 sm
   }, [expanded]);
 
   return (
-    <div className="card min-w-0">
+    <div className={`card relative min-w-0 !rounded-2xl ${className}`}>
       <div className="mb-4 flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <h3 className="truncate text-sm font-bold text-colgate-graphite">{title}</h3>
-          {subtitle && <p className="truncate text-xs text-gray-400">{subtitle}</p>}
+        <div className="flex min-w-0 items-center gap-3">
+          {Icon && (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-red-50 text-colgate-red">
+              <Icon size={18} />
+            </div>
+          )}
+          <div className="min-w-0">
+            <h3 className="truncate text-base font-bold text-colgate-graphite">{title}</h3>
+            {subtitle && <p className="truncate text-xs text-gray-500">{subtitle}</p>}
+          </div>
         </div>
         <button
           onClick={() => setExpanded(true)}

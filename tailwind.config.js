@@ -10,6 +10,8 @@ export default {
           blue: "#005EB8",
           "blue-dark": "#004A93",
           graphite: "#1F2937",
+          navy: "#0B2250",
+          "navy-dark": "#071636",
         },
       },
       fontFamily: {
