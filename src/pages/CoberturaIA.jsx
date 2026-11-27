@@ -1,6 +1,7 @@
-import { Bot, FileText, Percent, ShieldCheck } from "lucide-react";
+import { Bot, FileText, Percent, ShieldCheck, Stethoscope } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import AiHealthPanel from "../components/admin/AiHealthPanel";
 import Badge from "../components/common/Badge";
 import PageHeader from "../components/common/PageHeader";
 import KpiCard from "../components/dashboard/KpiCard";
@@ -11,6 +12,21 @@ export default function CoberturaIA() {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [forbidden, setForbidden] = useState(false);
+  const [health, setHealth] = useState({ loading: false, error: null, result: null });
+
+  const testAi = async () => {
+    setHealth({ loading: true, error: null, result: null });
+    try {
+      const { data } = await api.get("/admin/ai-health", { timeout: 60000 });
+      setHealth({ loading: false, error: null, result: data });
+    } catch (err) {
+      const message =
+        err.code === "ECONNABORTED"
+          ? "O teste demorou demais. O servidor pode estar acordando - tente de novo em instantes."
+          : err.response?.data?.detail || "Nao foi possivel executar o teste de IA.";
+      setHealth({ loading: false, error: message, result: null });
+    }
+  };
 
   useEffect(() => {
     api
@@ -45,7 +61,15 @@ export default function CoberturaIA() {
         icon={Bot}
         title="Cobertura de IA"
         subtitle="Quais fornecedores mais dependem da IA (Groq/OpenRouter) para serem lidos, em vez do regex por formato dar conta sozinho. Use para priorizar onde vale a pena escrever suporte de regex especifico."
+        actions={
+          <button onClick={testAi} disabled={health.loading} className="btn-primary flex items-center gap-2">
+            <Stethoscope size={16} />
+            {health.loading ? "Testando..." : "Testar IA"}
+          </button>
+        }
       />
+
+      <AiHealthPanel state={health} />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <KpiCard variant="primary" label="Total de Notas" value={summary?.total_notas ?? 0} icon={FileText} accent="blue" />
