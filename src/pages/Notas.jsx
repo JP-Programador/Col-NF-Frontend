@@ -107,7 +107,12 @@ export default function Notas() {
   const handleExport = async (format) => {
     const closeLoading = showAlert.loading("Gerando arquivo...", "Isso pode levar alguns segundos.");
     try {
-      const response = await api.get(`/export/${format}`, { responseType: "blob" });
+      // Exporta o que a tela esta filtrando/ordenando (sem paginacao: o
+      // backend devolve todas as notas que casam com os filtros).
+      const params = { ...filters, sort_by: sort.by, sort_dir: sort.dir };
+      Object.keys(params).forEach((key) => !params[key] && delete params[key]);
+
+      const response = await api.get(`/export/${format}`, { params, responseType: "blob" });
       const blobUrl = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement("a");
       link.href = blobUrl;
