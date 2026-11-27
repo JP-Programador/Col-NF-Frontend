@@ -47,21 +47,18 @@ export default function Topbar({ onMenuClick }) {
   return (
     <header className="relative z-20 flex items-center justify-between gap-3 bg-white/80 px-4 py-4 sm:px-8 sm:py-5">
       {/* Elementos graficos diagonais (vermelho / azul / marinho) do canto direito */}
-      <div className="pointer-events-none absolute inset-y-0 right-0 w-[48%] overflow-hidden" aria-hidden="true">
-        <div
-          className="absolute inset-0"
-          style={{
-            background: "linear-gradient(100deg, transparent 0 8%, #C8102E 8% 17%, #005EB8 17% 38%, #102B50 38% 100%)",
-            clipPath: "polygon(30% 0, 100% 0, 100% 100%, 0 100%)",
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-30"
-          style={{
-            background: "linear-gradient(100deg, transparent 0 45%, rgba(255,255,255,.35) 45% 46%, transparent 46% 100%)",
-          }}
-        />
-      </div>
+      <svg
+        className="pointer-events-none absolute inset-y-0 right-0 h-full w-[52%] min-w-[420px]"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {/* faixas inclinadas: vermelha, azul e marinho (de fora para dentro) */}
+        <polygon points="26,0 34,0 22,100 14,100" fill="#C8102E" />
+        <polygon points="34,0 54,0 42,100 22,100" fill="#005EB8" />
+        <polygon points="54,0 100,0 100,100 42,100" fill="#102B50" />
+        <polygon points="55.5,0 56.3,0 44.3,100 43.5,100" fill="#ffffff" fillOpacity="0.12" />
+      </svg>
 
       <div className="relative flex min-w-0 items-center gap-3">
         <button

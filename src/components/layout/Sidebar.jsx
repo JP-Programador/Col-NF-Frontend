@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
-import promoImage from "../../assets/sidebar-promo.png";
+import promoImage from "../../assets/sidebar-promo.webp";
 import { useAuth } from "../../contexts/AuthContext";
 import useOpenAlertsCount from "../../hooks/useOpenAlertsCount";
 
