@@ -15,6 +15,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   Area,
   AreaChart,
@@ -108,7 +109,38 @@ function TopSuppliers({ suppliers }) {
   );
 }
 
+const DUE_WINDOWS = [
+  { key: "hoje", label: "Hoje", color: "#C8102E" },
+  { key: "7_dias", label: "Em 7 dias", color: "#F59E0B" },
+  { key: "15_dias", label: "Em 15 dias", color: "#005EB8" },
+  { key: "30_dias", label: "Em 30 dias", color: "#9CA3AF" },
+];
+
+function DueControl({ due }) {
+  if (!due) return <p className="py-10 text-center text-sm text-gray-400">Carregando vencimentos...</p>;
+
+  return (
+    <ul className="divide-y divide-gray-100">
+      {DUE_WINDOWS.map(({ key, label, color }) => {
+        const invoices = due[key] || [];
+        const total = invoices.reduce((sum, invoice) => sum + (Number(invoice.total_value) || 0), 0);
+        return (
+          <li key={key} className="flex items-center gap-3 py-3 text-sm">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: color }} />
+            <span className="w-24 shrink-0 font-semibold text-colgate-graphite">{label}</span>
+            <span className="flex-1 text-gray-500">
+              {invoices.length} {invoices.length === 1 ? "nota" : "notas"}
+            </span>
+            <span className="shrink-0 font-semibold text-colgate-graphite">{formatCurrency(total)}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function Dashboard() {
+  const [due, setDue] = useState(null);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [overview, setOverview] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -120,6 +152,13 @@ export default function Dashboard() {
         setCatalogs({ categories: categories.data, costCenters: costCenters.data, suppliers: suppliers.data });
       }
     );
+  }, []);
+
+  useEffect(() => {
+    api
+      .get("/invoices/due/summary")
+      .then(({ data }) => setDue(data))
+      .catch(() => setDue({}));
   }, []);
 
   useEffect(() => {
@@ -264,7 +303,23 @@ export default function Dashboard() {
               <DonutWithLegend data={categories} nameKey="nome" valueKey="valor" centerLabel="Total" />
             </ChartCard>
 
-            <ChartCard icon={Calendar} title="Status de Pagamento" subtitle="Notas abertas, pagas e vencidas" height="h-auto">
+            <ChartCard
+              icon={Calendar}
+              title="Controle de Vencimentos"
+              subtitle="Próximos vencimentos"
+              height="h-auto"
+              action={
+                <Link to="/vencimentos" className="shrink-0 text-xs font-semibold text-colgate-blue hover:underline">
+                  Ver todos →
+                </Link>
+              }
+            >
+              <DueControl due={due} />
+            </ChartCard>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <ChartCard icon={PieChartIcon} title="Status de Pagamento" subtitle="Notas abertas, pagas e vencidas" height="h-auto">
               <DonutWithLegend
                 data={paymentStatus}
                 nameKey="status"
@@ -273,9 +328,6 @@ export default function Dashboard() {
                 centerLabel="Total"
               />
             </ChartCard>
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <ChartCard icon={BarChart3} title="Quantidade de Notas por Mês" subtitle="Volume de notas processadas">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={monthlyCount}>

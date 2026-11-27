@@ -1,7 +1,7 @@
 import { Maximize2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
-export default function ChartCard({ title, subtitle, children, height = "h-56 sm:h-64 md:h-72", icon: Icon, className = "" }) {
+export default function ChartCard({ title, subtitle, children, height = "h-56 sm:h-64 md:h-72", icon: Icon, className = "", action }) {
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
@@ -27,14 +27,16 @@ export default function ChartCard({ title, subtitle, children, height = "h-56 sm
             {subtitle && <p className="truncate text-xs text-gray-500">{subtitle}</p>}
           </div>
         </div>
-        <button
-          onClick={() => setExpanded(true)}
-          className="shrink-0 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-50 hover:text-colgate-graphite"
-          aria-label={`Expandir ${title}`}
-          title="Expandir grafico"
-        >
-          <Maximize2 size={16} />
-        </button>
+        {action || (
+          <button
+            onClick={() => setExpanded(true)}
+            className="shrink-0 rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-gray-50 hover:text-colgate-graphite"
+            aria-label={`Expandir ${title}`}
+            title="Expandir grafico"
+          >
+            <Maximize2 size={16} />
+          </button>
+        )}
       </div>
 
       <div className={`w-full ${height}`}>{children}</div>
