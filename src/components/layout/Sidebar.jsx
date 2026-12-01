@@ -41,7 +41,7 @@ function SidebarContent({ onNavigate }) {
         <p className="mt-0.5 text-[11px] font-medium uppercase tracking-widest text-white/80">Palmolive</p>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-5">
+      <nav className="min-h-[15rem] flex-1 space-y-1 overflow-y-auto px-3 py-5">
         {items.map(({ to, label, icon: Icon, badge }) => (
           <NavLink
             key={to}
@@ -66,13 +66,14 @@ function SidebarContent({ onNavigate }) {
         ))}
       </nav>
 
-      <img
-        src={promoImage}
-        alt="Mais controle. Mais eficiência."
-        className="mx-3 mb-3 w-[calc(100%-1.5rem)] rounded-2xl object-cover"
-      />
+      {/* A imagem cede espaço ao menu: altura limitada a uma fração da tela
+          (recorta pela base, mantendo o título no topo) e some em telas muito
+          baixas, onde a navegação precisa de todo o espaço. */}
+      <div className="mx-3 mb-3 min-h-0 shrink overflow-hidden rounded-2xl max-h-[30vh] [@media(max-height:680px)]:hidden">
+        <img src={promoImage} alt="Mais controle. Mais eficiência." className="block h-full w-full object-cover object-top" />
+      </div>
 
-      <div className="px-5 pb-4">
+      <div className="shrink-0 px-5 pb-4">
         <p className="text-xs font-semibold text-white">Colgate-Palmolive</p>
         <p className="text-[11px] text-white/60">Central de Inteligência de Notas Fiscais v1.0</p>
       </div>
